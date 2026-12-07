@@ -14,7 +14,7 @@ namespace ConsoleApp1
 
     internal class Program
     {
-        static  void  Main(string[] args)
+        static void Main(string[] args)
         {
             var db = new SqlSugarClient(new ConnectionConfig
             {
@@ -33,16 +33,18 @@ namespace ConsoleApp1
                 int res = db.Ado.GetInt("SELECT 1");
                 Console.WriteLine($"MySQL 连接成功！返回： = {res}");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine($"链接失败：{ex.Message}");
             }
 
             db.CodeFirst.InitTables<Student>();
 
-            //db.Insertable(new Student { Name = "1", Score = 99 }).ExecuteCommand();
-            //db.Insertable(new Student { Name = "2", Score = 66 }).ExecuteCommand();
-            //db.Insertable(new Student { Name = "3", Score = 56 }).ExecuteCommand();
+            /*
+            //增
+            db.Insertable(new Student { Name = "1", Score = 99 }).ExecuteCommand();
+            db.Insertable(new Student { Name = "2", Score = 66 }).ExecuteCommand();
+            db.Insertable(new Student { Name = "3", Score = 56 }).ExecuteCommand();
 
             var students = new List<Student>
             {
@@ -52,7 +54,7 @@ namespace ConsoleApp1
             };
             db.Insertable(students).ExecuteCommand();
 
-
+            //查
             int total = 0;
             var list = db.Queryable<Student>()
                 .Where(p => p.Score >= 60)
@@ -65,8 +67,26 @@ namespace ConsoleApp1
             {
                 Console.WriteLine($"姓名：{s.Name}，分数：{s.Score}");
             }
+            */
+
+            //改
+            db.Updateable<Student>()
+                .SetColumns(s => s.Score == 100)
+                .Where(s => s.Name == "张三")
+                .ExecuteCommand();
+
+            //删
+            db.Deleteable<Student>()
+                .Where(s => s.Score < 60)
+                .ExecuteCommand();
+
+            var list = db.Queryable<Student>().ToList();
+
+            foreach (var s in list)
+            {
+                Console.WriteLine($"ID:{s.Id},姓名：{s.Name}，分数：{s.Score}");
+            }
 
         }
-
     }
 }
