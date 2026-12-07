@@ -1,21 +1,32 @@
-﻿namespace ConsoleApp1
-{
+﻿using SqlSugar;
 
+
+
+namespace ConsoleApp1
+{
 
     internal class Program
     {
-        static async Task Main(string[] args)
+        static  void  Main(string[] args)
         {
-            int num = await QueryStockAsync("机械键盘");
+            var db = new SqlSugarClient(new ConnectionConfig
+            {
+                ConnectionString = "Server=localhost;Port=3306;Database=csharp_practice;Uid=root;Pwd=123456;",
+                DbType = DbType.MySql,
+                IsAutoCloseConnection = true
+            });
 
-            Console.WriteLine(num);
-        }
 
-        static async Task<int> QueryStockAsync(string productName)
-        {
-            Console.WriteLine($"查询 {productName} 库存中...");
-            await Task.Delay(1000); // 模拟异步操作
-            return 42;
+            try
+            {
+                int res = db.Ado.GetInt("SELECT 1");
+                Console.WriteLine($"MySQL 连接成功！返回： = {res}");
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine($"链接失败：{ex.Message}");
+            }
+
         }
 
     }
