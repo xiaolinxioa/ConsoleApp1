@@ -1,9 +1,16 @@
 ﻿using SqlSugar;
 
-
-
 namespace ConsoleApp1
 {
+
+    [SugarTable("student")]
+    public class Student
+    {
+        [SugarColumn(IsPrimaryKey = true, IsIdentity = true)]
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public int Score { get; set; }
+    }
 
     internal class Program
     {
@@ -16,6 +23,10 @@ namespace ConsoleApp1
                 IsAutoCloseConnection = true
             });
 
+            db.Aop.OnLogExecuting = (sql, pars) =>
+            {
+                Console.WriteLine("[SQL]" + UtilMethods.GetNativeSql(sql, pars));
+            };
 
             try
             {
@@ -25,6 +36,34 @@ namespace ConsoleApp1
             catch(Exception ex)
             {
                 Console.WriteLine($"链接失败：{ex.Message}");
+            }
+
+            db.CodeFirst.InitTables<Student>();
+
+            //db.Insertable(new Student { Name = "1", Score = 99 }).ExecuteCommand();
+            //db.Insertable(new Student { Name = "2", Score = 66 }).ExecuteCommand();
+            //db.Insertable(new Student { Name = "3", Score = 56 }).ExecuteCommand();
+
+            var students = new List<Student>
+            {
+                new Student { Name = "张三", Score = 55 },
+                new Student { Name = "李四", Score = 85 },
+                new Student { Name = "王五", Score = 95 }
+            };
+            db.Insertable(students).ExecuteCommand();
+
+
+            int total = 0;
+            var list = db.Queryable<Student>()
+                .Where(p => p.Score >= 60)
+                .OrderByDescending(p => p.Score)
+                .ToPageList(1, 2, ref total); // 第 1 页，每页 2 条
+
+            Console.WriteLine($"总条数：{total}");
+
+            foreach (var s in list)
+            {
+                Console.WriteLine($"姓名：{s.Name}，分数：{s.Score}");
             }
 
         }
